@@ -1,4 +1,10 @@
-import { initializeApp, getApps, getApp, applicationDefault } from 'firebase-admin/app';
+import {
+  initializeApp,
+  getApps,
+  getApp,
+  applicationDefault,
+  cert,
+} from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import { getFirestore } from 'firebase-admin/firestore';
 import env from './env.js';
@@ -6,6 +12,22 @@ import env from './env.js';
 let adminApp = null;
 let adminAuth = null;
 let adminDb = null;
+
+function resolveCredential() {
+  if (env.hasFirebaseServiceAccountEnv) {
+    return cert({
+      projectId: env.firebaseProjectId,
+      clientEmail: env.firebaseClientEmail,
+      privateKey: env.firebasePrivateKey,
+    });
+  }
+
+  if (env.hasServiceAccountFile) {
+    return applicationDefault();
+  }
+
+  return null;
+}
 
 function initFirebaseAdmin() {
   if (!env.firebaseProjectId) {
@@ -15,24 +37,37 @@ function initFirebaseAdmin() {
     return;
   }
 
-  if (!env.hasServiceAccountFile) {
-    console.warn(
-      `[Firebase Admin] Service account file not found at ${env.googleApplicationCredentials}. ` +
-        'Place serviceAccountKey.json in backend/ to enable Firebase Admin SDK.'
+  if (getApps().length > 0) {
+    adminApp = getApp();
+    adminAuth = getAuth(adminApp);
+    adminDb = getFirestore(adminApp);
+    return;
+  }
+
+  const credential = resolveCredential();
+  if (!credential) {
+    console.error(
+      '[Firebase Admin] Missing Firebase Admin credentials. Set FIREBASE_CLIENT_EMAIL and FIREBASE_PRIVATE_KEY (for Vercel) or provide a readable GOOGLE_APPLICATION_CREDENTIALS service account file (for local development).'
     );
     return;
   }
 
-  adminApp =
-    getApps().length > 0
-      ? getApp()
-      : initializeApp({
-          credential: applicationDefault(),
-          projectId: env.firebaseProjectId,
-        });
+  try {
+    adminApp = initializeApp({
+      credential,
+      projectId: env.firebaseProjectId,
+    });
 
-  adminAuth = getAuth(adminApp);
-  adminDb = getFirestore(adminApp);
+    adminAuth = getAuth(adminApp);
+    adminDb = getFirestore(adminApp);
+  } catch (error) {
+    adminApp = null;
+    adminAuth = null;
+    adminDb = null;
+    console.error(
+      `[Firebase Admin] Failed to initialize Firebase Admin SDK: ${error?.message || 'Unknown error'}`
+    );
+  }
 }
 
 initFirebaseAdmin();
