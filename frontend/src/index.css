@@ -1,0 +1,45 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand-primary: #1B4332;
+  --color-brand-primary-hover: #143326;
+  --color-brand-secondary: #2D6A4F;
+  --color-brand-sage: #E8F3EC;
+  --color-surface-page: #F8F6F1;
+  --color-surface-card: #FFFFFF;
+  --color-surface-secondary: #F2EFE9;
+  --color-border-warm: #E5E0D5;
+  --color-accent-gold: #B4832E;
+  --color-ink-main: #252525;
+  --color-ink-secondary: #647067;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: #F8F6F1;
+    color: #252525;
+    font-family: 'Noto Sans', 'Noto Sans Devanagari', system-ui, sans-serif;
+  }
+}
+
+.font-worksheet {
+  font-family: 'Noto Sans', 'Noto Sans Devanagari', 'Nirmala UI', system-ui, sans-serif;
+}
+
+@page {
+  size: A4 portrait;
+  margin: 10mm;
+}
+
+@media print {
+  html,
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

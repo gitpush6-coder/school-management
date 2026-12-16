@@ -1,0 +1,31 @@
+# Dependencies
+node_modules/
+
+# Environment & credentials
+.env
+.env.*
+*.pem
+*.key
+*serviceAccount*.json
+
+# Build outputs
+dist/
+build/
+frontend/dist/
+
+# Generated PDFs & uploads
+*.pdf
+generated-pdfs/
+uploads/
+
+# Temporary files & logs
+tmp/
+temp/
+*.tmp
+*.log
+npm-debug.log*
+
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini
